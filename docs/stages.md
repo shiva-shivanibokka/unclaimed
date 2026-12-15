@@ -1,7 +1,8 @@
 # Build stages
 
-Deadline: **Friday Oct 23, 2026, 12:00 PM PDT** (1:00 PM MDT). Target submission: **evening of Oct 22** (one day of buffer).
-Judging: Nov 9–20 · winners around Dec 3.
+Submitted on **Oct 22, 2026**, ahead of the Oct 23 noon PDT deadline. Judged Nov 9–20; the twelve winners
+were announced on Dec 3 and Unclaimed was not among them. The hosted demo was taken down on Nov 22, once
+judging had closed; `infra/deploy.sh` brings it back.
 
 Stages overlap on purpose. The riskiest unknowns are answered first. Each stage has a "done when" check; we don't move on until it passes.
 
@@ -298,6 +299,8 @@ why, and found more. Everything below was fixed and re-verified live.
 - One project can win at most 1 track prize + 1 mini-challenge prize; entering both mini-challenges doubles the chances.
 
 ## Stage 7: Demo and submit (Oct 20 – Oct 23)
-- [ ] Demo video under 3 minutes (strongest moment first)
-- [ ] Devpost: description, repo, video, product feedback, friction log, track + mini-challenge
-- [ ] Submit by the evening of Oct 22
+- [x] Demo video, strongest moment first: [4 min 14 s](https://youtu.be/6KOZU37lJcQ). It overran the three
+      minutes the rules said judges need not watch past, which was the wrong call to make knowingly.
+- [x] Devpost: description, repo, video, product feedback, friction log, track + mini-challenge.
+      Submission: https://devpost.com/software/unclaimed-a-benefits-screener-for-alexa
+- [x] Submitted Oct 22, 2026
