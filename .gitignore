@@ -10,8 +10,6 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-# Notes for coding agents (kept local)
-CLAUDE.md
 # Env and secrets
 .env
 .env.*
@@ -30,5 +28,8 @@ paper/main.pdf
 # The paper is written up outside this repository
 paper/
 
-# Local notes and scratch for coding agents
-.claude/
+# Coding-agent configuration is committed on purpose: CLAUDE.md and
+# .claude/{settings.json,skills,agents,hooks}. Only personal state stays local.
+.claude/settings.local.json
+.claude/review-verified
+.claude/coverage-verified

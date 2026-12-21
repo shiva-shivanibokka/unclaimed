@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/dictionary-guard.py"
+            ],
+            "statusMessage": "Checking the dictionary's cheap rules",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/coverage-debt.sh"
+            ],
+            "statusMessage": "Checking whether the coverage trace is owed",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/review-debt.py"
+            ],
+            "statusMessage": "Checking whether an adversarial review is owed",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
