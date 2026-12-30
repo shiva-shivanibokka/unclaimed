@@ -15,7 +15,12 @@ if [ "$owed" -eq 2 ]; then
 fi
 
 if [ "$owed" -eq 0 ]; then
-  cat >&2 <<'MSG'
+  # To STDOUT, and exit 0. On SessionStart, stdout is added to Claude's context
+  # and stderr with exit 2 is shown to the user only. This hook existed to stop
+  # the AGENT reporting coverage as verified when the trace is owed, and while
+  # it wrote to stderr the agent never saw a word of it -- the one reader it was
+  # written for. The user still sees the session's start-up context.
+  cat <<'MSG'
 The slow coverage trace is owed: dictionary.yaml has changed since it last passed.
 Until it runs, an input the programs read may be unclassified and silently
 defaulting to 0, no, citizen, or the first county in the state.
@@ -25,7 +30,9 @@ defaulting to 0, no, citizen, or the first county in the state.
 When it passes, record it so this stops asking:
 
   sha256sum dictionary/dictionary.yaml | cut -d' ' -f1 > .claude/coverage-verified
+
+Until then, do not report coverage as verified.
 MSG
-  exit 2
+  exit 0
 fi
 exit 0
