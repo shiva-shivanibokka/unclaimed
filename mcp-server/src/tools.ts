@@ -109,8 +109,21 @@ export function cardsByProgram(ctx: Context, state: string): Map<string, Json> {
 /** What the person is told: "likely" (eligible, nothing open), "maybe" (eligible only "if ...",
  * or not yet but an answer we don't have could change that), or "no". */
 export function status(p: Json, conditionalOn?: string[], ifAlso?: string[]): "likely" | "maybe" | "no" {
-  if (p.eligible) return conditionalOn || ifAlso ? "maybe" : "likely";
-  return conditionalOn ? "maybe" : "no";
+  // `conditionalOn || ifAlso` treated an EMPTY array as a condition, because
+  // [] is truthy -- so a program with nothing conditional on it was published
+  // as "maybe" and the screen offered "Ask me to check ..." with nothing to
+  // check. get_results builds exactly that empty array whenever the engine
+  // reports a program under next.unanswered with no keys. Errs toward
+  // over-hedging, which is the safe direction, but it is the wrong status.
+  const conditional = (conditionalOn?.length ?? 0) > 0 || (ifAlso?.length ?? 0) > 0;
+  if (p.eligible) return conditional ? "maybe" : "likely";
+
+  // Same emptiness bug on this branch, found by the test written for the one
+  // above. The asymmetry here is deliberate and stays: an UNANSWERED question
+  // can turn a "no" into a "yes", so it earns a "maybe", while a condition the
+  // calculator cannot check (ifAlso) cannot make an ineligible household
+  // eligible -- being ineligible is already computed from the answers given.
+  return (conditionalOn?.length ?? 0) > 0 ? "maybe" : "no";
 }
 
 function key(person: string | undefined, question: string) {
@@ -255,8 +268,13 @@ export function buildTools(ctx: Context): Tool[] {
         },
       },
       run: async ({ zip, people }) => {
-        const { states } = await engine.zip(zip);
-        const found = Object.keys(states);
+        // Destructured as `states` this shadowed the outer `states` string
+        // (the joined list of covered states), and the sentence below
+        // interpolated the OBJECT -- so anyone entering a ZIP outside CA or IL
+        // was told "it covers [object Object]". Legal TypeScript, so tsc never
+        // saw it, and it is the first thing a visitor from another state hits.
+        const { states: zipStates } = await engine.zip(zip);
+        const found = Object.keys(zipStates);
         if (found.length === 0) {
           return { supported: false, say: `This ZIP code isn't in a state Unclaimed covers yet (it covers ${states}).` };
         }

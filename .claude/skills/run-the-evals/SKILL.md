@@ -64,8 +64,8 @@ The slow coverage trace is the one check that proves no PolicyEngine input is
 silently defaulting. It is marked `slow`, so `pytest -m 'not slow'` skips it,
 and for a while nothing noticed that the safety net wasn't running.
 
-Two hooks now track it, and the debt is simply a hash mismatch — there is no
-flag anyone can forget to set:
+One hook tracks it (`.claude/hooks/coverage-debt.sh`, on SessionStart), and the
+debt is simply a hash mismatch — there is no flag anyone can forget to set:
 
 - `.claude/coverage-verified` holds the hash of `dictionary/dictionary.yaml` as
   it was the last time the trace passed.

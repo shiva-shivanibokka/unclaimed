@@ -9,9 +9,15 @@
 # Claude Code sets CLAUDE_PROJECT_DIR for hook processes, but this file runs
 # under `set -u`, so an absent one killed the hook with a raw
 # "unbound variable" instead of saying anything useful -- and that is what a
-# reader sees if they run the hook by hand to check it. The sibling Python
-# hooks derive the root from their own location and cannot fail this way, so
-# do the same here and keep the env var as the override.
+# reader sees if they run the hook by hand to check it. Derive the root from
+# this file's own location and keep the env var as the override.
+#
+# This comment used to assert that the sibling Python hooks "derive the root
+# from their own location and cannot fail this way". They did not: both fell
+# back to the WORKING directory, and dictionary-guard.py then exited 0 on the
+# FileNotFoundError that followed -- reporting clean without reading anything.
+# Both now do what this says, but the lesson is the comment, not the code: it
+# described a sibling's behaviour that had never been checked.
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 DICT="$ROOT/dictionary/dictionary.yaml"

@@ -282,7 +282,7 @@ why, and found more. Everything below was fixed and re-verified live.
 - **Tests:** two engine fixtures had to change because earnings are now one group (`test_api`'s
   think-ahead guess, and `test_interview`'s "other income asked once" household, which now
   answers the core questions first). Each test's intent is unchanged. Engine 120, MCP server 11,
-  simulator 29 pass. `live.py` now logs a failure's message, not just its class: the one
+  simulator 30 pass. `live.py` now logs a failure's message, not just its class: the one
   model-side rejection below was unreadable without it.
 - **Final run (10 households), honestly:** false "you qualify" 0 in the run right after the
   income fix. In the last run, 9 of 10 conversations finished, with one false "you qualify"

@@ -24,7 +24,7 @@ So the problem isn't the arithmetic. **It's the interview.**
 
 This is the part that is actually ours, and the part worth talking about.
 
-Most of the forty questions don't matter for *you*. If you have no children, every
+Most of the forty-nine questions don't matter for *you*. If you have no children, every
 question about child care is wasted. If your income is far below a program's limit, your
 savings balance won't change anything.
 
@@ -184,10 +184,11 @@ the question wording.
 > fifty-question form. Unclaimed is an Alexa+ screener that asks only the questions that
 > could change your answer: after each answer it runs the benefits calculator both ways
 > on every question it could ask next, and asks the one that actually moves something. That
-> gets you from fifty questions to about seven. The AI never decides anything, it only
+> gets you from forty-nine questions to about seven. The AI never decides anything, it only
 > talks: every dollar and every yes-or-no comes from PolicyEngine, an open-source model of
 > the actual law. Anything it didn't ask about is shown as a "maybe", never as "you
-> qualify", and across 475 test households it never once told someone they qualified when
+> qualify". Across the 475 test households in A and B, after the person checks their
+"maybe" programs, it never told someone they qualified when
 > they didn't. Then it hands you the first step to apply, with a code to carry it to your
 > phone.
 

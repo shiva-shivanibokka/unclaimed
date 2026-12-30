@@ -17,7 +17,11 @@ SKIP_SUFFIXES = (".md", ".lock", ".log")
 
 
 def project_root():
-    return os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    # The fallback is for running these hooks by hand; os.getcwd() made that
+    # silently wrong from any other directory. See dictionary-guard.py.
+    return os.environ.get("CLAUDE_PROJECT_DIR") or os.path.normpath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    )
 
 
 def verified_path(root=None):

@@ -79,3 +79,17 @@ test("'likely' only when eligible with nothing open; an open answer makes it 'ma
   assert.equal(status({ eligible: false }, ["kid1.is_disabled"]), "maybe");
   assert.equal(status({ eligible: false }), "no");
 });
+
+test("an EMPTY list of open answers is not a condition, so 'likely' stays 'likely'", () => {
+  // `conditionalOn || ifAlso` treated [] as a condition, because [] is truthy.
+  // get_results builds exactly that whenever the engine reports a program under
+  // next.unanswered with no keys, so a program with nothing open was published
+  // as "maybe" and the screen offered "Ask me to check ..." with nothing to
+  // check. The cases above only ever passed a non-empty list or undefined, so
+  // they passed either way.
+  assert.equal(status({ eligible: true }, []), "likely");
+  assert.equal(status({ eligible: true }, [], []), "likely");
+  assert.equal(status({ eligible: true }, [], ["if the utility is PG&E"]), "maybe");
+  assert.equal(status({ eligible: true }, ["childcare_expenses"], []), "maybe");
+  assert.equal(status({ eligible: false }, []), "no");
+});

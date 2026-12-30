@@ -21,14 +21,33 @@ import yaml
 # stale, and those live in PolicyEngine, not in words said to a person.
 ALLOWED = ("401(k)", "Section 8", "3-month", "4 quarters")
 
-root = os.environ.get("CLAUDE_PROJECT_DIR", ".")
+# Claude Code sets CLAUDE_PROJECT_DIR, so the env var is the normal path and
+# the fallback is for a person running this hook by hand to check it. That
+# fallback was ".", the WORKING directory -- so run from anywhere but the repo
+# root the guard found no dictionary and, with the handler below, exited 0.
+# A guard that reports clean when it never read the file is worse than one that
+# fails, because the clean result is the one a reader believes.
+root = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", ".."
+)
 path = os.path.join(root, "dictionary", "dictionary.yaml")
 
 try:
     with open(path, encoding="utf-8") as fh:
         doc = yaml.safe_load(fh)
 except FileNotFoundError:
-    sys.exit(0)
+    # Not "nothing to check": this hook only runs on an edit to the dictionary,
+    # so the file it was told about is one it could not read. Say so rather
+    # than reporting clean.
+    print(
+        f"dictionary-guard could not read the dictionary it was asked to check.\n"
+        f"  looked in: {os.path.abspath(path)}\n"
+        f"The dictionary's own rules are therefore UNCHECKED on this edit -- "
+        f"this is not a clean result. Run engine/tests/test_dictionary.py, which "
+        f"is the full version of these checks.",
+        file=sys.stderr,
+    )
+    sys.exit(2)
 except yaml.YAMLError as exc:
     print(f"dictionary.yaml is not valid YAML:\n{exc}", file=sys.stderr)
     sys.exit(2)
@@ -50,7 +69,13 @@ for q in questions:
         findings.append(f"{qid}: no ask phrasing")
 
     what_if = q.get("what_if")
-    if what_if is not None and len(what_if) != 2:
+    if what_if is None:
+        # The engine indexes what_if[0] and [1] unconditionally
+        # (interview._single), so an absent one is an IndexError at run time,
+        # not a permitted omission. The guard used to accept it and only a
+        # wrong-length one was reported.
+        findings.append(f"{qid}: no what_if -- the engine indexes both ends of it")
+    elif len(what_if) != 2:
         findings.append(f"{qid}: what_if needs a low and a high value, got {what_if!r}")
 
     cost = q.get("cost")
@@ -68,6 +93,40 @@ for q in questions:
                 f"{qid}: a number in phrasing said to a person -- a rule or "
                 f"threshold belongs in PolicyEngine: {text!r}"
             )
+
+
+def _numbers_in(label, text):
+    """The same rule, for phrasing that does not live under `questions`."""
+    if not isinstance(text, str):
+        return
+    stripped = text
+    for name in ALLOWED:
+        stripped = stripped.replace(name, "")
+    if re.search(r"\d", stripped):
+        findings.append(
+            f"{label}: a number in phrasing said to a person -- a rule or "
+            f"threshold belongs in PolicyEngine: {text!r}"
+        )
+
+
+# `questions` is not the only place the person is spoken to, and the guard used
+# to read nothing else -- so a stale threshold in a group's ask, in the ZIP or
+# county phrasing, or in an assumption STATED ON THE RESULTS SCREEN passed the
+# fast check and waited for the full suite. These are the remaining surfaces
+# engine/tests/test_dictionary.py::test_phrasing_states_no_program_rules
+# covers, which this hook's header claims to be the cheap half of.
+for key, entry in (doc.get("structure") or {}).items():
+    if isinstance(entry, dict):
+        _numbers_in(f"structure.{key}.definition", entry.get("definition"))
+        _numbers_in(f"structure.{key}.ask", entry.get("ask"))
+
+for key, entry in (doc.get("groups") or {}).items():
+    if isinstance(entry, dict):
+        _numbers_in(f"groups.{key}.ask", entry.get("ask"))
+
+for i, entry in enumerate(doc.get("assumed") or []):
+    if isinstance(entry, dict):
+        _numbers_in(f"assumed[{i}].statement", entry.get("statement"))
 
 if findings:
     print(
