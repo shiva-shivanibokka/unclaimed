@@ -105,6 +105,24 @@ The licence is AGPL-3.0, because PolicyEngine-US is.
   and the telemetry have both caught things reading the code could not.
 - When a rule gets broken twice, it belongs in this file.
 - When a procedure gets repeated twice, it becomes a skill in `.claude/skills/`.
+- **Say which claims you ran and which you only read.** Most of this suite
+  cannot run on a Windows checkout (PolicyEngine's long paths), and
+  `eval/e3.py` and `eval/tier_c.py` spend real money, so plenty here is read
+  rather than run. Both look the same in a sentence and only one is evidence.
+
+## When the context is about to be compacted
+
+`.claude/hooks/survive-compaction.py` runs on both triggers, automatic and
+manual. PreCompact's stdout is not context -- it becomes the instructions for
+the summary -- so the hook has one lever and spends it on the ran/read/could-not-
+check distinction above, plus any finding not yet written to a file.
+
+It deliberately does **not** restate the rules: this file is re-read from disk
+after a compaction, so re-injecting it would only create a second copy to drift
+from the first. The two debts need no help either -- the coverage hash and the
+review fingerprint are recomputed by their own hooks, so a summary cannot lose
+them. It never blocks: a blocked automatic compaction does not postpone
+anything, it fails the request.
 
 ## Git
 
